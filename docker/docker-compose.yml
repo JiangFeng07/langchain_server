@@ -1,0 +1,26 @@
+services:
+  elasticsearch:
+      image: elasticsearch:8.16.0
+      container_name: es_container
+      environment:
+        - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}  # 使用环境变量设置 ELASTIC_PASSWORD
+        - ES_JAVA_OPTS=-Xms1g -Xms1g           # 设置 Java 堆内存
+        - discovery.type=single-node           # Elasticsearch 配置为单节点
+        - xpack.security.enabled=False          # 启用安全性
+        - xpack.security.http.ssl.enabled=false # 禁用 SSL
+      ports:
+        - "9200:9200"
+      stdin_open: true 
+      mem_limit: 2GB
+      networks:
+        - my_network
+      healthcheck:
+        test: ["CMD-SHELL", "curl -s --fail http://localhost:9200/_cluster/health || exit 1"]
+        interval: 30s
+        timeout: 10s
+        retries: 3
+        start_period: 40s
+
+networks:
+  my_network:
+    driver: bridge
